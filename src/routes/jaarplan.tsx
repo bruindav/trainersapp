@@ -1,3 +1,4 @@
+// Fix: fix-39 — 'Trainingsplan' i.p.v. jaarplan: meerdere plannen (per periode), nieuw plan en inlezen uit Word
 // Fix: fix-26 — geen dubbele opbouwnaam; kleinere, gekleurde spelden (lichtblauw / rood doel)
 // Fix: fix-25 — wedstrijden als speld op de startdatum, labels zonder overlap
 // Fix: fix-24 — bewerken pas na 'Jaarplan bewerken'; verwijderknoppen bij fases en aandachtsgebieden; 'Nu' inklapbaar
@@ -6,7 +7,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import {
   ChevronDown,
+  FileUp,
   Flag,
+  Loader2,
   Megaphone,
   Pencil,
   Plus,
@@ -91,10 +94,11 @@ import {
   formatShort,
   todayISO,
 } from '@/lib/dates'
+import { wordHtmlNaarPlan, wordNaarHtml, type WordPlan } from '@/lib/trainingsplan-word'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/jaarplan')({
-  head: () => ({ meta: [{ title: 'Jaarplan · NatUtrecht Trainersapp' }] }),
+  head: () => ({ meta: [{ title: 'Trainingsplannen · NatUtrecht Trainersapp' }] }),
   component: JaarplanPagina,
 })
 
@@ -147,16 +151,27 @@ function JaarplanPagina() {
   } | null>(null)
   const [publiceren, setPubliceren] = useState(false)
   const [instellingen, setInstellingen] = useState<Opbouw | null>(null)
+  // fix-39: een trainingsplan inlezen uit een Word-document
+  const [inlezen, setInlezen] = useState(false)
+  const nieuwPlan = () =>
+    setInstellingen({
+      id: nieuwId('o'),
+      naam: '',
+      inleiding: '',
+      doelWedstrijdId: null,
+      aandachtsgebieden: [],
+      fases: [],
+    })
 
   return (
     <>
       <PageHeader
-        eyebrow={`Jaarplan · seizoen ${plan.seizoen}`}
-        title="Trainingsopbouw"
+        eyebrow={`Trainingsplannen · seizoen ${plan.seizoen}`}
+        title="Trainingsplan"
         description={
           <p>
-            Wat trainen we wanneer: per opbouw een inleiding, aandachtsgebieden
-            en fases met voorbeeldsets.{' '}
+            Wat trainen we wanneer: per periode een trainingsplan met inleiding,
+            aandachtsgebieden en fases met voorbeeldsets.{' '}
             {plan.status === 'gepubliceerd'
               ? `Gepubliceerd${plan.gepubliceerdOp ? ` op ${formatShort(plan.gepubliceerdOp)}` : ''} · versie ${plan.versie}.`
               : 'Concept: nog niet gepubliceerd.'}
@@ -183,7 +198,7 @@ function JaarplanPagina() {
                 onClick={() => setBewerkModus((b) => !b)}
               >
                 <Pencil />{' '}
-                {bewerkModus ? 'Klaar met bewerken' : 'Jaarplan bewerken'}
+                {bewerkModus ? 'Klaar met bewerken' : 'Bewerken'}
               </Button>
             )}
             {magJaarplan && (
@@ -234,10 +249,10 @@ function JaarplanPagina() {
         <div
           className={cn(
             'flex flex-wrap items-center gap-2 print:hidden',
-            opbouwen.length < 2 && !magBewerken && 'hidden',
+            opbouwen.length < 2 && !magJaarplan && 'hidden',
           )}
           role="tablist"
-          aria-label="Opbouw"
+          aria-label="Trainingsplannen"
         >
           {opbouwen.map((o) => (
             <Button
@@ -251,23 +266,15 @@ function JaarplanPagina() {
               {o.naam}
             </Button>
           ))}
-          {magBewerken && (
-            <Button
-              variant="ghost"
-              className="rounded-full"
-              onClick={() =>
-                setInstellingen({
-                  id: nieuwId('o'),
-                  naam: '',
-                  inleiding: '',
-                  doelWedstrijdId: null,
-                  aandachtsgebieden: [],
-                  fases: [],
-                })
-              }
-            >
-              <Plus /> Opbouw
-            </Button>
+          {magJaarplan && (
+            <>
+              <Button variant="ghost" className="rounded-full" onClick={nieuwPlan}>
+                <Plus /> Nieuw plan
+              </Button>
+              <Button variant="ghost" className="rounded-full" onClick={() => setInlezen(true)}>
+                <FileUp /> Plan inlezen (Word)
+              </Button>
+            </>
           )}
         </div>
 
@@ -283,7 +290,11 @@ function JaarplanPagina() {
             onFase={(f) => setFaseOpen({ opbouw, fase: f })}
           />
         ) : (
-          <LegeOpbouw magBewerken={magBewerken} magJaarplan={magJaarplan} />
+          <LegeOpbouw
+            magBewerken={magBewerken}
+            magJaarplan={magJaarplan}
+            onInlezen={() => setInlezen(true)}
+          />
         )}
 
         <ZonesBlok zones={plan.zones} magBewerken={magBewerken} />
@@ -305,6 +316,16 @@ function JaarplanPagina() {
           wedstrijden={data.wedstrijden}
           onKlaar={(id) => {
             setInstellingen(null)
+            if (id) setGekozen(id)
+          }}
+        />
+      )}
+      {inlezen && (
+        <PlanInlezenDialog
+          plan={plan}
+          wedstrijden={data.wedstrijden}
+          onKlaar={(id) => {
+            setInlezen(false)
             if (id) setGekozen(id)
           }}
         />
@@ -1112,14 +1133,21 @@ function OpbouwBlokken({
 function LegeOpbouw({
   magBewerken,
   magJaarplan,
+  onInlezen,
 }: {
   magBewerken: boolean
   magJaarplan: boolean
+  onInlezen: () => void
 }) {
   const [bezig, setBezig] = useState(false)
   return (
     <div className="space-y-3 rounded-2xl border border-dashed p-6 text-center">
-      <p className="font-bold">Er is nog geen trainingsopbouw.</p>
+      <p className="font-bold">Er is nog geen trainingsplan.</p>
+      {magJaarplan && (
+        <Button variant="outline" onClick={onInlezen}>
+          <FileUp /> Plan inlezen uit Word
+        </Button>
+      )}
       {magBewerken ? (
         <>
           <p className="text-sm text-muted-foreground">
@@ -1142,7 +1170,7 @@ function LegeOpbouw({
         </>
       ) : magJaarplan ? (
         <p className="text-sm text-muted-foreground">
-          Zet "Jaarplan bewerken" aan om te beginnen.
+          Lees een plan in uit Word, of zet "Bewerken" aan om zelf te beginnen.
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
@@ -1947,7 +1975,7 @@ function OpbouwDialog({
                   naam: naam.trim(),
                   doelWedstrijdId: doel === 'geen' ? null : doel,
                 }),
-              nieuw ? 'Opbouw aangemaakt' : 'Opgeslagen',
+              nieuw ? 'Trainingsplan aangemaakt' : 'Opgeslagen',
             )
             setBezig(false)
             if (ok) onKlaar(opbouw.id)
@@ -1955,12 +1983,12 @@ function OpbouwDialog({
         >
           <DialogHeader>
             <DialogTitle>
-              {nieuw ? 'Nieuwe opbouw' : 'Opbouw instellen'}
+              {nieuw ? 'Nieuw trainingsplan' : 'Trainingsplan instellen'}
             </DialogTitle>
             <DialogDescription>
-              Een opbouw werkt toe naar een doelwedstrijd, bijv. sept–dec naar
-              Frankfurt of na het kerstreces naar de EuroGames. Begin en eind
-              volgen uit de fases.
+              Een trainingsplan beslaat een periode en werkt toe naar een
+              doelwedstrijd, bijv. sept–dec naar Frankfurt of dec–jul naar de
+              EuroGames. Begin en eind volgen uit de fases.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
@@ -2011,7 +2039,7 @@ function OpbouwDialog({
                   if (
                     await probeer(
                       () => verwijderOpbouw(opbouw.id),
-                      'Opbouw verwijderd',
+                      'Trainingsplan verwijderd',
                     )
                   )
                     onKlaar()
@@ -2050,7 +2078,7 @@ function PubliceerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Jaarplan publiceren?</DialogTitle>
+          <DialogTitle>Trainingsplannen publiceren?</DialogTitle>
           <DialogDescription>
             Alle trainers zien dan versie {plan.versie + 1} als de geldende
             versie. Daarna kun je verder bewerken; het plan staat dan weer op
@@ -2064,11 +2092,173 @@ function PubliceerDialog({
           <Button
             onClick={() => {
               publiceerJaarplan(todayISO())
-              toast.success('Jaarplan gepubliceerd')
+              toast.success('Trainingsplannen gepubliceerd')
               onOpenChange(false)
             }}
           >
             <Megaphone /> Publiceren
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// --- Plan inlezen uit Word (fix-39) ---------------------------------------------
+
+/** Ruim onder de 1 MiB per Firestore-document (alle plannen staan in jaarplan/huidig). */
+const MAX_JAARPLAN_TEKENS = 900_000
+
+function PlanInlezenDialog({
+  plan,
+  wedstrijden,
+  onKlaar,
+}: {
+  plan: Jaarplan
+  wedstrijden: Wedstrijd[]
+  onKlaar: (id?: string) => void
+}) {
+  const [bestand, setBestand] = useState<File | null>(null)
+  const [uitkomst, setUitkomst] = useState<WordPlan | null>(null)
+  const [naam, setNaam] = useState('')
+  const [fout, setFout] = useState('')
+  const [bezig, setBezig] = useState(false)
+
+  async function lees(f: File | null) {
+    setBestand(f)
+    setUitkomst(null)
+    setFout('')
+    if (!f) return
+    if (!/\.docx$/i.test(f.name)) return setFout('Kies een Word-bestand (.docx).')
+    setBezig(true)
+    try {
+      const html = await wordNaarHtml({ arrayBuffer: await f.arrayBuffer() })
+      const u = wordHtmlNaarPlan(html, { zones: plan.zones, wedstrijden, nieuwId })
+      if (!u.plan.fases.length && !u.plan.aandachtsgebieden.length)
+        setFout('In dit document zijn geen aandachtsgebieden of fases gevonden. Volgt het de opzet van de trainingsopbouw?')
+      setUitkomst(u)
+      setNaam(u.plan.naam)
+    } catch (err) {
+      console.error(err)
+      setFout('Dit bestand kon niet worden gelezen. Is het een Word-bestand (.docx)?')
+    } finally {
+      setBezig(false)
+    }
+  }
+
+  // Overlapt het nieuwe plan met een bestaand plan?
+  const overlap = uitkomst
+    ? plan.opbouwen.filter((o) => {
+        const b = opbouwBereik(o)
+        return b && uitkomst.van && uitkomst.tot && b.van <= uitkomst.tot && b.tot >= uitkomst.van
+      })
+    : []
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onKlaar()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl [&>*]:min-w-0">
+        <DialogHeader>
+          <DialogTitle>Trainingsplan inlezen uit Word</DialogTitle>
+          <DialogDescription>
+            Kies het Word-document van de trainingsopbouw (zoals &quot;NAT_Trainingsopbouw&quot;). De inleiding, de
+            kopjes en de fases met datums, zones, techniek en voorbeeldsets worden overgenomen als nieuw plan. Daarna kun
+            je alles nog aanpassen.
+          </DialogDescription>
+        </DialogHeader>
+
+        <label
+          htmlFor="plan-bestand"
+          className={cn(
+            'flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed p-4 text-sm transition-colors hover:border-primary hover:bg-accent/40 motion-reduce:transition-none',
+            bestand && 'border-primary',
+          )}
+        >
+          <FileUp className="size-6 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0">
+            <span className="block truncate font-bold">{bestand?.name ?? 'Kies een Word-bestand (.docx)'}</span>
+            <span className="text-xs text-muted-foreground">{bestand ? 'Klik om een ander bestand te kiezen' : 'Het bestand zelf wordt niet bewaard.'}</span>
+          </span>
+          <input
+            id="plan-bestand"
+            type="file"
+            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            className="sr-only"
+            onChange={(e) => lees(e.target.files?.[0] ?? null)}
+          />
+        </label>
+
+        {bezig && (
+          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Document lezen…
+          </p>
+        )}
+        {fout && (
+          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
+            {fout}
+          </p>
+        )}
+
+        {uitkomst && !fout && (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="plan-naam">Naam van het plan</Label>
+              <Input id="plan-naam" value={naam} onChange={(e) => setNaam(e.target.value)} maxLength={120} />
+            </div>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-muted p-3 text-sm">
+              <dt className="font-bold">Periode</dt>
+              <dd>{uitkomst.van && uitkomst.tot ? `${formatShort(uitkomst.van)} t/m ${formatShort(uitkomst.tot)}` : 'onbekend'}</dd>
+              <dt className="font-bold">Doelwedstrijd</dt>
+              <dd>{wedstrijden.find((w) => w.id === uitkomst.plan.doelWedstrijdId)?.naam ?? 'geen gevonden'}</dd>
+              <dt className="font-bold">Aandachtsgebieden</dt>
+              <dd>{uitkomst.plan.aandachtsgebieden.length}</dd>
+              <dt className="font-bold">Fases</dt>
+              <dd>{uitkomst.plan.fases.length}</dd>
+            </dl>
+            <ol className="space-y-1 text-sm" aria-label="Gevonden fases">
+              {uitkomst.plan.fases.map((f, i) => (
+                <li key={f.id} className="flex gap-2">
+                  <span className="mt-1 size-3 shrink-0 rounded-full" style={{ backgroundColor: f.kleur }} aria-hidden />
+                  <span>
+                    <strong>{i + 1}. {f.naam}</strong>{' '}
+                    <span className="text-muted-foreground">
+                      {f.van && f.tot ? `${formatShort(f.van)} – ${formatShort(f.tot)}` : 'geen datums'} · {f.sets.length} sets
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            {uitkomst.waarschuwingen.map((w) => (
+              <p key={w} className="rounded-lg bg-nat-yellow/25 p-2 text-sm">
+                {w}
+              </p>
+            ))}
+            {overlap.length > 0 && (
+              <p className="rounded-lg bg-nat-yellow/25 p-2 text-sm">
+                Let op: dit plan overlapt met {overlap.map((o) => `"${o.naam}"`).join(', ')}. Dat mag; beide komen op de
+                tijdlijn.
+              </p>
+            )}
+          </div>
+        )}
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="outline" onClick={() => onKlaar()}>
+            Annuleren
+          </Button>
+          <Button
+            disabled={!uitkomst || !!fout || bezig || !naam.trim()}
+            onClick={async () => {
+              if (!uitkomst) return
+              const nieuw = { ...uitkomst.plan, naam: naam.trim() }
+              if (JSON.stringify({ ...plan, opbouwen: [...plan.opbouwen, nieuw] }).length > MAX_JAARPLAN_TEKENS)
+                return setFout('Dit plan is te groot om er nog bij op te slaan. Verwijder eerst een oud plan.')
+              setBezig(true)
+              const ok = await probeer(() => bewaarOpbouw(nieuw), 'Trainingsplan ingelezen')
+              setBezig(false)
+              if (ok) onKlaar(nieuw.id)
+            }}
+          >
+            Toevoegen als nieuw plan
           </Button>
         </DialogFooter>
       </DialogContent>

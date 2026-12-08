@@ -1,3 +1,4 @@
+// Fix: fix-39 — taaklabel Trainingsplan
 // Fix: fix-37 — AppData: overleggen
 // Fix: fix-34 — training volgens het trainingsschema: opzet, doel, onderdelen met afstand/tijd, per baan, aandachtspunten
 // Fix: fix-30 — training: wie hem toevoegde
@@ -89,7 +90,7 @@ export function demoTrainer(): Trainer {
 
 export const TAAK_LABELS: Record<keyof Taken, string> = {
   coordinator: 'Coördinator',
-  jaarplanBeheer: 'Jaarplan',
+  jaarplanBeheer: 'Trainingsplan',
   teamBeheer: 'Teambeheer',
   toezichthouder: 'Toezichthouder',
   wedstrijdBeheer: 'Wedstrijden',

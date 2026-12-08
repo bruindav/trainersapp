@@ -1,3 +1,4 @@
+// Fix: fix-39 — help: trainingsplannen, plan inlezen uit Word
 // Fix: fix-38 — versie bovenaan de helppagina (lang drukken = testoverzicht)
 // Fix: fix-37 — help: trainersoverleg
 // Fix: fix-35 — help: onderdelen verslepen
@@ -25,7 +26,7 @@ const ONDERWERPEN = [
   ['kan-niet', 'Kun je een keer niet?'],
   ['open-plek', 'Een open plek overnemen'],
   ['trainingen', 'Trainingen vastleggen'],
-  ['jaarplan', 'Jaarplan en wedstrijden'],
+  ['jaarplan', 'Trainingsplannen en wedstrijden'],
   ['overleg', 'Trainersoverleg'],
   ['feedback', 'Feedback geven'],
   ['coordinator', 'Voor de coördinator'],
@@ -170,16 +171,19 @@ function HelpPagina() {
       </section>
 
       <section id="jaarplan" className="scroll-mt-24">
-        <h2>Jaarplan en wedstrijden</h2>
+        <h2>Trainingsplannen en wedstrijden</h2>
         <p>
-          Onder <strong>Jaarplan</strong> staat de <strong>trainingsopbouw</strong>: per opbouw (bijv. sept–dec naar een
-          wedstrijd) een inleiding, aandachtsgebieden en gekleurde fases op een tijdlijn. Tik op een fase voor het doel, de
+          Onder <strong>Trainingsplan</strong> staan de trainingsplannen: per periode (bijv. sept–dec naar Frankfurt, dec–jul
+          naar Cardiff) een plan met een inleiding, aandachtsgebieden en gekleurde fases. Alle fases staan samen op één
+          tijdlijn; met de knoppen boven het plan wissel je van plan. Tik op een fase voor het doel, de
           trainingszones, techniek en voorbeeldsets. Bovenaan zie je welke fase nu loopt. Blokken klap je in of uit door op
           de titel te tikken; de app onthoudt dat.
         </p>
         <ul>
           <li>
-            Het jaarplan wordt ingevuld door de trainer met de taak Jaarplan (of de coördinator). Zet eerst "Jaarplan bewerken" aan; dan krijgt elk blok een potlood en prullenbak;
+            De plannen worden ingevuld door de trainer met de taak Trainingsplan (of de coördinator). Met{' '}
+            <strong>Plan inlezen (Word)</strong> neem je een trainingsopbouw uit Word over als nieuw plan; met{' '}
+            <strong>Nieuw plan</strong> begin je leeg. Zet "Bewerken" aan om te wijzigen; dan krijgt elk blok een potlood en prullenbak;
             teksten mogen opsommingen, inspringen, vet en kleur hebben, en plakken uit Word houdt die opmaak vast.
           </li>
           <li>

@@ -1,3 +1,4 @@
+// Fix: fix-39 — 'Trainingsplan: nu'
 // Fix: fix-29 — groepen van een training
 // Fix: fix-21 — 'Jaarplan: nu' uit de trainingsopbouw (anders het seizoensoverzicht); volgende wedstrijd uit Wedstrijden
 // Fix: fix-11 — volgende training, open plekken en week-overzicht uit het gepubliceerde rooster
@@ -228,7 +229,7 @@ function Overzicht() {
             <div className="h-2" style={{ background: periode?.kleur }} aria-hidden />
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-xl font-extrabold">Jaarplan: nu</CardTitle>
+                <CardTitle className="text-xl font-extrabold">Trainingsplan: nu</CardTitle>
                 <Badge variant={data.jaarplan.status === 'gepubliceerd' ? 'default' : 'outline'}>
                   {data.jaarplan.status === 'gepubliceerd' ? `Gepubliceerd · v${data.jaarplan.versie}` : 'Concept'}
                 </Badge>

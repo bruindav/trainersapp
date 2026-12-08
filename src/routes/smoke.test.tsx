@@ -1,3 +1,4 @@
+// Fix: fix-39 — kop van de trainingsplanpagina
 // Fix: fix-37 — AppData met overleggen
 // Fix: fix-30 — eigen training wijzigen
 // Fix: fix-29 — training met groepen
@@ -107,7 +108,7 @@ const PAGINAS: [string, RegExp][] = [
   ['/', /Anna/],
   ['/rooster', /^Mijn rooster$/],
   ['/feedback', /^Feedback$/],
-  ['/jaarplan', /^Trainingsopbouw$/],
+  ['/jaarplan', /^Trainingsplan$/],
   ['/jaarplan/seizoensoverzicht', /^Seizoensoverzicht$/],
   ['/wedstrijden', /^Wedstrijden$/],
   ['/help', /^Hoe werkt de Trainersapp\?$/],

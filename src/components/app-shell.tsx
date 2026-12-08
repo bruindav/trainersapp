@@ -1,3 +1,4 @@
+// Fix: fix-39 — menu: Trainingsplan
 // Fix: fix-37 — menu: Trainersoverleg
 // Fix: fix-20 — Help in het menu; footer met help/privacy/disclaimer en digidave + fix-nummer
 // Fix: fix-16 — feedbackknop op elk scherm; menu-item Feedback voor de coördinator
@@ -33,7 +34,7 @@ const NAV = [
   { to: '/', label: 'Overzicht', icon: LayoutDashboard },
   { to: '/rooster', label: 'Mijn rooster', icon: Waves },
   { to: '/periodes', label: 'Periodes', icon: CalendarCheck },
-  { to: '/jaarplan', label: 'Jaarplan', icon: CalendarRange },
+  { to: '/jaarplan', label: 'Trainingsplan', icon: CalendarRange },
   { to: '/trainingen', label: 'Trainingen', icon: ClipboardList },
   { to: '/overleg', label: 'Overleg', icon: MessagesSquare },
   { to: '/team', label: 'Team', icon: Users },

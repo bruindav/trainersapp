@@ -1,3 +1,4 @@
+// Fix: fix-39 — taaklabel Trainingsplan
 // Fix: fix-21 — taak Wedstrijden (wedstrijdcoördinator)
 // Fix: fix-19 — uitnodigingsmail via EmailJS; inloggen met Google
 // Fix: fix-18 — uitnodiging mailen (inloglink), opnieuw mailen of zelf mailen
@@ -87,7 +88,7 @@ function RolEnTaken({ t }: { t: Trainer | Uitnodiging }) {
     <>
       <Badge variant={t.rol === 'Geen training' ? 'secondary' : 'outline'}>{t.rol}</Badge>
       {t.coordinator && <Badge>Coördinator</Badge>}
-      {t.jaarplanBeheer && <Badge variant="outline">Jaarplan</Badge>}
+      {t.jaarplanBeheer && <Badge variant="outline">Trainingsplan</Badge>}
       {t.wedstrijdBeheer && <Badge variant="outline">Wedstrijden</Badge>}
       {t.teamBeheer && !t.coordinator && <Badge variant="outline">Teambeheer</Badge>}
       {t.toezichthouder && (

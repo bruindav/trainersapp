@@ -1,3 +1,4 @@
+// Fix: fix-39 — ook trainingsplannen opslaan in het geheugen
 // Fix: fix-38 — e2e: de echte store met vaste testgegevens; opslaan gebeurt in het geheugen
 // (Playwright-tests praten nooit met de echte database).
 export * from '../../src/data/store'
@@ -6,6 +7,7 @@ import {
   GEEN_TAKEN,
   STANDAARD_JAARPLAN,
   type AppData,
+  type Opbouw,
   type Training,
 } from '../../src/data/fixtures'
 import { normaliseerJaarplan } from '../../src/data/jaarplan'
@@ -129,4 +131,16 @@ export function zetActieKlaar(o: Overleg, actieId: string, klaar: boolean) {
 }
 export function verwijderOverleg(id: string) {
   zet({ overleggen: data.overleggen.filter((o) => o.id !== id) })
+}
+
+export async function bewaarOpbouw(opbouw: Opbouw) {
+  const bestaat = data.jaarplan.opbouwen.some((o) => o.id === opbouw.id)
+  zet({
+    jaarplan: {
+      ...data.jaarplan,
+      opbouwen: bestaat
+        ? data.jaarplan.opbouwen.map((o) => (o.id === opbouw.id ? opbouw : o))
+        : [...data.jaarplan.opbouwen, opbouw],
+    },
+  })
 }
