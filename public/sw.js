@@ -1,3 +1,4 @@
+/* global self, fetch */
 // Minimale service worker.
 // Deze app haalt alles live van het netwerk (geen offline-modus), dus er wordt
 // niets gecachet. De service worker bestaat zodat Android de app betrouwbaar
