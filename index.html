@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#e64439" />
     <!-- Fix: fix-20 — icoon en naam op het beginscherm van iPhone/iPad -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Trainersapp" />
     <meta name="description" content="Rooster, jaarplan en trainingslogboek voor de trainers van zwemvereniging Nat Utrecht." />
     <meta property="og:title" content="NatUtrecht Trainersapp" />
@@ -18,6 +19,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" />
+      <script>
+      // Service worker registreren — nodig zodat Android de app als echte app installeert (geen caching, zie sw.js).
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
